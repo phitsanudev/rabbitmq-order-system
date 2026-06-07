@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: rabbitmq_order_postgres
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: orderdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# RabbitMQ ใช้สำหรับจัดการคิวของคำสั่งซื้อ โดยเราจะใช้ image rabbitmq:3-management ที่มาพร้อมกับหน้าเว็บสำหรับดูแลจัดการคิวและการทำงานของ RabbitMQ ได้อย่างง่ายดาย
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq_order_queue
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+# RabbitMQ Exporter ใช้สำหรับดึงข้อมูล metrics จาก RabbitMQ และส่งต่อไปยัง Prometheus โดยเราจะตั้งค่าให้ RabbitMQ Exporter ดึงข้อมูลจาก 
+# RabbitMQ ที่รันอยู่ใน container rabbitmq และเปิดพอร์ต 9419 เพื่อให้ Prometheus สามารถดึงข้อมูลได้
+  rabbitmq-exporter:
+    image: kbudde/rabbitmq-exporter:latest
+    container_name: rabbitmq_exporter
+    environment:
+      RABBIT_URL: http://rabbitmq:15672
+      RABBIT_USER: guest
+      RABBIT_PASSWORD: guest
+    ports:
+    - "9419:9419"
+    depends_on:
+    - rabbitmq
+
+
+# Prometheus ใช้สำหรับเก็บและดึงข้อมูล metrics ที่ถูกบันทึกจากแอปพลิเคชันของเรา โดยเราจะตั้งค่าให้ Prometheus ดึงข้อมูลจาก endpoint /metrics ของแอปพลิเคชันที่รันอยู่บน host.docker.internal:8080
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: rabbitmq_order_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+# Grafana ใช้สำหรับแสดงผลข้อมูลจาก Prometheus ในรูปแบบกราฟและแดชบอร์ดที่สวยงาม
+  grafana:
+    image: grafana/grafana:latest
+    container_name: rabbitmq_order_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+
+volumes:
+  postgres_data:
+  grafana_data:

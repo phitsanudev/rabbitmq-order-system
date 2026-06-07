@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: "rabbitmq-order-api"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets:
+          - "host.docker.internal:8080"
+
+  - job_name: "rabbitmq"
+    static_configs:
+      - targets:
+          - "rabbitmq-exporter:9419"

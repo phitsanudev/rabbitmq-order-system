@@ -1,0 +1,41 @@
+.git
+.gitignore
+.dockerignore
+
+# Local config and secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+bin/
+build/
+dist/
+*.exe
+*.test
+
+# Test, coverage, and profiling
+coverage.out
+coverage.html
+*.coverprofile
+*.prof
+
+# Logs and temp files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Editor and OS files
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local Docker/runtime data
+docker-data/
+postgres_data/
+grafana_data/
